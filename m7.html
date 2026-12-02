@@ -66,7 +66,7 @@ th{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut
 
 <style id="eqfit">.sheet,.cap{min-width:0;max-width:100%}.sheet code{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}</style></head><body>
 <div class="app">
-  <div><p class="muted">MAE 384 · Module 7 · systems of ODEs</p><h1>The Eagle <span>Has Landed</span></h1></div>
+  <div><p class="muted">MAE 384 · Module 7 · systems of ODEs</p><h1>The Eagle <span>Has Landed</span></h1><p class="muted" style="margin:.4rem 0 0">How this page works: press ▶ Play to step through the story, then use the controls to complete the missions below it. Nothing here is handed in. For exam-style problems to solve, open the <a href="tb.html">Training Bay</a>.</p></div>
 
   <div class="stage"><canvas id="cv" aria-label="The lunar module descending toward the surface, or a plot of predicted altitude against time"></canvas></div>
 
@@ -317,7 +317,10 @@ $('fly').onclick=fly;
 const on=e=>{if(!F.on)return;e.preventDefault();F.burn=true},off=()=>{F.burn=false};
 $('burn').addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>$('burn').addEventListener(ev,off));
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&F.on){e.preventDefault();F.burn=true}});document.addEventListener('keyup',e=>{if(e.code==='Space')F.burn=false});
+window.FREEZE=false;SC.forEach(s=>{const d=s.draw;s.draw=function(p,ss){if(window.FREEZE&&this._drawn)return;this._drawn=1;return d.call(this,p,ss)}});
 Kit.story(SC);
+document.getElementById('play').addEventListener('click',()=>{window.FREEZE=document.getElementById('play').textContent.indexOf('Pause')<0});['next','back'].forEach(id=>document.getElementById(id).addEventListener('click',()=>{window.FREEZE=false}));
+
 </script>
 
 <script src="coach/coach.js?v=8" defer></script></body></html>

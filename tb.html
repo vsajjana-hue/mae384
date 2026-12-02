@@ -657,7 +657,7 @@ const M8={id:'m8',name:'PDEs',title:'Module 8 · Partial differential equations'
   {id:'upw',name:'Upwind step',sub:'advection, one step',gen(){const r=R([q(1,2),q(2,5),q(3,5),q(1,4),q(3,4)]),a=q(ri(0,9),R([1,4,10])),b=q(ri(0,9),R([1,4,10]));
     return {p:`${M(T`u_t+Uu_x=0`)}, backward difference in ${M('x')}, Euler in ${M('t')}, ${M(T`r=\frac{U\Delta t}{\Delta x}=${r.tex()}`)}. With ${M(T`u_{i-1}^n=${a.tex()},\;u_i^n=${b.tex()}`)}, find ${M('u_i^{n+1}')}.`,ans:[b.sub(r.mul(b.sub(a)))],h:`${M(T`u_i^{n+1}=u_i^n-r\left(u_i^n-u_{i-1}^n\right)`)}: the upstream neighbour is on the left when U > 0.`}}},
   {id:'ftcs',name:'Heat step',sub:'explicit, central in x',gen(){const r=R([q(1,4),q(1,3),q(1,2),q(2,5)]),a=ri(0,9),b=ri(0,9),c=ri(0,9);
-    return {p:`${M(T`u_t=\alpha u_{xx}`)}, explicit Euler with central ${M('u_{xx}')}, ${M(T`r=\frac{\alpha\Delta t}{\Delta x^2}=${r.tex()}`)}. With ${M(T`u_{i-1}^n=${a},\;u_i^n=${b},\;u_{i+1}^n=${c}`)}, find ${M('u_i^{n+1}')}.`,ans:[q(b).add(r.mul(a-2*b+c))],h:`${M(T`u_i^{n+1}=u_i^n+r\left(u_{i-1}^n-2u_i^n+u_{i+1}^n\right)`)}.`}}},
+    return {p:`${M(T`u_t=\alpha u_{xx}`)}, explicit Euler with central ${M('u_{xx}')}, ${M(T`r=\frac{\alpha\Delta t}{\Delta x^2}=${r.tex()}`)}. With ${M(T`u_{i-1}^n=${a},\;u_i^n=${b},\;u_{i+1}^n=${c}`)}, find ${M('u_i^{n+1}')}.`,ans:[q(b).add(r.mul(a-2*b+c))],h:`${M(T`u_i^{n+1}=u_i^n+r\left(u_{i-1}^n-2u_i^n+u_{i+1}^n\right)`)}. This is not on the equation sheet: it is explicit Euler in time (Module 7) with the central second difference in x (Module 5).`}}},
   {id:'stab',name:'Stable?',sub:'r ≤ 1/2',mc:true,gen(){const dx=R([q(1,2),q(1,4),q(1,10)]),al=R([q(1),q(2),q(1,2)]),r=R([q(1,4),q(2,5),q(1,2),q(3,5),q(3,4)]),dt=r.mul(dx.mul(dx)).div(al),st_=r.v<=0.5;
     return {p:`Explicit heat equation with ${M(T`\alpha=${al.tex()},\;\Delta x=${dx.tex()},\;\Delta t=${dt.tex()}`)}. Is it stable?`,opts:[{html:`Stable: ${M(T`r=${r.tex()}\le\tfrac12`)}`,ok:st_,why:st_?'Right.':`r = αΔt/Δx² = ${r.str()}, which is more than 1/2.`},{html:`Unstable: ${M(T`r=${r.tex()}>\tfrac12`)}`,ok:!st_,why:!st_?'Right: halve Δt or switch to an implicit method.':`r = ${r.str()} is at most 1/2.`},{html:`Stable, since ${M(T`\frac{\alpha\Delta t}{\Delta x}`)} is small`,why:'r uses Δx², not Δx.'}]}}},
   {id:'bcn',name:'Slope at an end',sub:'2nd-order one-sided',gen(){const left=Math.random()<0.5,dx=R([q(1,2),q(1,4),q(1,5),q(1,10)]),G=Math.random()<0.5?0:R([-3,-2,-1,1,2,4]),a=ri(-4,9),b=ri(-4,9);
@@ -678,10 +678,10 @@ const M8={id:'m8',name:'PDEs',title:'Module 8 · Partial differential equations'
     const nw=[1,2,3].map(i=>q(u[i]).add(r.mul(u[i-1]-2*u[i]+u[i+1])));return {r,dx,al,dt,u,nw}},
   prompt:P=>`${M(T`u_t=\alpha u_{xx}`)} with ${M(T`\alpha=${P.al.tex()},\;\Delta x=${P.dx.tex()},\;\Delta t=${P.dt.tex()}`)}. Ends held at ${M(T`u_1=${P.u[0]},\;u_5=${P.u[4]}`)}; now ${M(T`u^n=(${P.u.join(',\\;')})`)}. Take one explicit step.`,
   steps:P=>[
-   {t:'The number r',sheet:T`r=\frac{\alpha\,\Delta t}{\Delta x^2}`,hint:'Square Δx.',fill:[{label:M('r='),ans:P.r}]},
-   {t:'Stability',sheet:T`\text{explicit: stable if }r\le\tfrac12`,hint:'Compare r with 1/2.',mc:[{html:'Stable',ok:P.r.v<=0.5,why:P.r.v<=0.5?'Right: r ≤ 1/2.':'r is more than 1/2.'},{html:'Unstable: errors will grow',ok:P.r.v>0.5,why:P.r.v>0.5?'Right. One step still runs, but keep marching and it blows up.':'r is at most 1/2.'}]},
-   {t:'Interior nodes',sheet:T`u_i^{n+1}=u_i^n+r\left(u_{i-1}^n-2u_i^n+u_{i+1}^n\right)`,hint:'Use only old (time n) values on the right side, for every node.',fill:[{label:M('u_2^{n+1}'),ans:P.nw[0]},{label:M('u_3^{n+1}'),ans:P.nw[1]},{label:M('u_4^{n+1}'),ans:P.nw[2]}]},
-   {t:'The ends',sheet:T`\text{boundary conditions}`,hint:'Fixed-value boundaries do not use the stencil.',mc:[{html:`Keep ${M(T`u_1=${P.u[0]},\;u_5=${P.u[4]}`)}`,ok:true,why:'Right: the boundary conditions set them.'},{html:'Update them with the same stencil',why:'The stencil needs a neighbour on both sides; the ends are fixed by the boundary conditions.'}]}],
+   {t:'The number r',lbl:'Not on the sheet: build it (Modules 5 and 7)',sheet:T`r=\frac{\alpha\,\Delta t}{\Delta x^2}`,hint:'Square Δx.',fill:[{label:M('r='),ans:P.r}]},
+   {t:'Stability',lbl:'Not on the sheet: remember it',sheet:T`\text{explicit: stable if }r\le\tfrac12`,hint:'Compare r with 1/2.',mc:[{html:'Stable',ok:P.r.v<=0.5,why:P.r.v<=0.5?'Right: r ≤ 1/2.':'r is more than 1/2.'},{html:'Unstable: errors will grow',ok:P.r.v>0.5,why:P.r.v>0.5?'Right. One step still runs, but keep marching and it blows up.':'r is at most 1/2.'}]},
+   {t:'Interior nodes',lbl:'Not on the sheet: build it (Modules 5 and 7)',sheet:T`u_i^{n+1}=u_i^n+r\left(u_{i-1}^n-2u_i^n+u_{i+1}^n\right)`,hint:'Use only old (time n) values on the right side, for every node.',fill:[{label:M('u_2^{n+1}'),ans:P.nw[0]},{label:M('u_3^{n+1}'),ans:P.nw[1]},{label:M('u_4^{n+1}'),ans:P.nw[2]}]},
+   {t:'The ends',lbl:'Not on the sheet: read the problem',sheet:T`\text{boundary conditions}`,hint:'Fixed-value boundaries do not use the stencil.',mc:[{html:`Keep ${M(T`u_1=${P.u[0]},\;u_5=${P.u[4]}`)}`,ok:true,why:'Right: the boundary conditions set them.'},{html:'Update them with the same stencil',why:'The stencil needs a neighbour on both sides; the ends are fixed by the boundary conditions.'}]}],
   final:P=>[{label:M('u_2^{n+1}'),ans:P.nw[0]},{label:M('u_3^{n+1}'),ans:P.nw[1]},{label:M('u_4^{n+1}'),ans:P.nw[2]}],
   lines(P,bug){const r=bug==='r'?P.al.mul(P.dt).div(P.dx):P.r,u=P.u.map(v=>q(v)),nw=[];let prev=u.slice();
    for(let i=1;i<=3;i++){const L=bug==='seq'&&i>1?nw[i-2]:u[i-1];nw.push(bug==='sten'?u[i].add(r.mul(L.add(u[i].mul(2)).add(u[i+1]))):u[i].add(r.mul(L.sub(u[i].mul(2)).add(u[i+1]))))}
@@ -696,22 +696,22 @@ const M8={id:'m8',name:'PDEs',title:'Module 8 · Partial differential equations'
     return {a,b,c,m,lam,A,G1,E,g1,gT,GT}},
   prompt:P=>`${M(T`\frac{\partial u}{\partial t}+${P.a===1?'':P.a}u=\left(${P.gT}\right)\frac{\partial u}{\partial x}`)} with ${M(T`u(x,0)=${P.A===1?'':P.A}e^{${P.lam===1?'':P.lam===-1?'-':P.lam}x}`)}. Solve it by separation of variables, ${M('u=X(x)\\,T(t)')}, then write ${M('u(0,1)=Ce^{E}')}.`,
   steps:P=>[
-   {t:'Substitute and divide by XT',sheet:T`u=X(x)\,T(t),\quad u_t=XT',\quad u_x=X'T`,hint:'Put u = XT into every term, then divide the whole equation by XT.',mc:[
+   {t:'Substitute and divide by XT',lbl:'The sheet gives the method only; you carry it out',sheet:T`u=X(x)\,T(t),\quad u_t=XT',\quad u_x=X'T`,hint:'Put u = XT into every term, then divide the whole equation by XT.',mc:[
     {html:M(T`\frac{T'}{T}+${P.a}=\left(${P.gT}\right)\frac{X'}{X}`),ok:true,why:'Right.'},
     {html:M(T`\frac{T'}{T}+${P.a}T=\left(${P.gT}\right)\frac{X'}{X}`),why:'After dividing by XT, the term with u becomes just the constant.'},
     {html:M(T`\frac{X'}{X}+${P.a}=\left(${P.gT}\right)\frac{T'}{T}`),why:'u_t gives T′ (time) and u_x gives X′ (space). They are swapped here.'}]},
-   {t:'Separate',sheet:T`\text{(only }t\text{)}=\text{(only }x\text{)}=k`,hint:'The coefficient in brackets depends on t, so it has to go to the t side. Then set both sides equal to the same constant k.',mc:[
+   {t:'Separate',lbl:'The sheet gives the method only; you carry it out',sheet:T`\text{(only }t\text{)}=\text{(only }x\text{)}=k`,hint:'The coefficient in brackets depends on t, so it has to go to the t side. Then set both sides equal to the same constant k.',mc:[
     {html:M(T`\frac{1}{${P.gT}}\left(\frac{T'}{T}+${P.a}\right)=\frac{X'}{X}=k`),ok:true,why:'Right: the left side depends only on t, the right only on x.'},
     {html:M(T`\frac{T'}{T}+${P.a}=\frac{X'}{X}=k`),why:'The bracket depends on t. It must be divided over to the t side, not dropped.'},
     {html:M(T`\left(${P.gT}\right)\left(\frac{T'}{T}+${P.a}\right)=\frac{X'}{X}=k`),why:'The bracket multiplies X′/X, so you divide by it, not multiply.'}]},
-   {t:'The x equation',sheet:T`X'=kX`,hint:'A first-order linear ODE with constant coefficient: its solution is an exponential.',mc:[
+   {t:'The x equation',lbl:'The sheet gives the method only; you carry it out',sheet:T`X'=kX`,hint:'A first-order linear ODE with constant coefficient: its solution is an exponential.',mc:[
     {html:M('X(x)=C_1e^{kx}'),ok:true,why:'Right.'},{html:M('X(x)=kx+C_1'),why:'That solves X′ = k, not X′ = kX.'},{html:M('X(x)=C_1e^{x/k}'),why:'Differentiate it: you get X/k, not kX.'}]},
-   {t:'The t equation',sheet:T`\frac{T'}{T}=k\left(${P.gT}\right)-${P.a}`,hint:'Integrate both sides in t: ln T = k ∫(bracket) dt − a t.',mc:[
+   {t:'The t equation',lbl:'The sheet gives the method only; you carry it out',sheet:T`\frac{T'}{T}=k\left(${P.gT}\right)-${P.a}`,hint:'Integrate both sides in t: ln T = k ∫(bracket) dt − a t.',mc:[
     {html:M(T`T(t)=C_2\exp\!\left[k\left(${P.GT}\right)-${P.a}t\right]`),ok:true,why:'Right.'},
     {html:M(T`T(t)=C_2\exp\!\left[k\left(${P.gT}\right)-${P.a}t\right]`),why:'The bracket has to be integrated in t before it goes into the exponent.'},
     {html:M(T`T(t)=C_2\exp\!\left[k\left(${P.GT}\right)+${P.a}t\right]`),why:'Check the sign: T′/T = k(…) − a, so the exponent has −a t.'}]},
-   {t:'Initial condition',sheet:T`u(x,0)=C\,e^{kx}\quad(C=C_1C_2)`,hint:'At t = 0 the exponent of T is zero. Match C e^{kx} to the given u(x,0).',fill:[{label:M('k='),ans:q(P.lam)},{label:M('C='),ans:q(P.A)}]},
-   {t:'Evaluate at x = 0, t = 1',sheet:T`E=k\left(${P.GT}\right)\Big|_{t=1}-${P.a}`,hint:'Put t = 1 into the integrated bracket, multiply by k, then subtract a.',fill:[{label:M('E='),ans:P.E}]}],
+   {t:'Initial condition',lbl:'The sheet gives the method only; you carry it out',sheet:T`u(x,0)=C\,e^{kx}\quad(C=C_1C_2)`,hint:'At t = 0 the exponent of T is zero. Match C e^{kx} to the given u(x,0).',fill:[{label:M('k='),ans:q(P.lam)},{label:M('C='),ans:q(P.A)}]},
+   {t:'Evaluate at x = 0, t = 1',lbl:'The sheet gives the method only; you carry it out',sheet:T`E=k\left(${P.GT}\right)\Big|_{t=1}-${P.a}`,hint:'Put t = 1 into the integrated bracket, multiply by k, then subtract a.',fill:[{label:M('E='),ans:P.E}]}],
   final:P=>[{label:M('k='),ans:q(P.lam)},{label:M('C='),ans:q(P.A)},{label:M('E='),ans:P.E}],
   lines(P,bug){const a=P.a,l=P.lam,lt=l===1?'':l===-1?'-':l;
    const Tex=bug==='nodiv'?T`T=C_2e^{(k-${a})t}`:bug==='int'?T`T=C_2\exp\!\left[k\left(${P.gT}\right)-${a}t\right]`:bug==='sign'?T`T=C_2\exp\!\left[k\left(${P.GT}\right)+${a}t\right]`:T`T=C_2\exp\!\left[k\left(${P.GT}\right)-${a}t\right]`;
@@ -746,6 +746,9 @@ const M9={id:'m9',name:'Fourier',title:'Module 9 · Discrete Fourier transforms'
   {id:'what',name:'What changes?',sub:'T, F, k, f',mc:true,gen(){const c=R(['long','fast']);
     if(c==='long')return {p:'You record the same signal again, but twice as long. Which quantity stays the same?',opts:[{html:'The frequency f of each peak',ok:true,why:'Right. T doubles, so F = 1/T halves and k = f·T doubles, but the signal itself has not changed.'},{html:'The wave number k of each peak',why:'k = f·T, and T doubled, so k doubles.'},{html:'The fundamental frequency F',why:'F = 1/T halves when T doubles.'},{html:'k_max',why:'N doubles, so k_max = N/2 doubles too.'}]};
     return {p:'Same record length, but you sample twice as fast. What happens to the wave number k of a peak?',opts:[{html:'It stays the same',ok:true,why:'Right. k = f·T, and neither changed. Sampling faster only raises k_max.'},{html:'It doubles',why:'k = f·T does not involve the sampling rate.'},{html:'It halves',why:'k = f·T does not involve the sampling rate.'},{html:'It becomes N/2',why:'N/2 is k_max, the largest wave number, not the peak.'}]}}},
+  {id:'a0i',name:'a₀ by integral',sub:'Fourier transform of a formula',gen(){const T0=R([2,4,8]),c=R([q(1,4),q(1,2),q(3,4)]),A=ri(-3,6);let B;do B=ri(-3,6);while(B===A);const tc=c.mul(T0);
+    return {p:`A periodic signal with period ${M(T`T=${T0}\text{ s}`)} is ${M(T`g(t)=${A}`)} for ${M(T`0\le t<${tc.tex()}`)} and ${M(T`g(t)=${B}`)} for ${M(T`${tc.tex()}\le t<${T0}`)}. Find ${M('a_0')} of its Fourier transform.`,ans:[c.mul(A).add(q(1).sub(c).mul(B))],
+     h:`${M(T`a_0=\frac1T\int_0^T g(t)\,dt`)}: the average over one period. Add the area of each block, then divide by ${M('T')}.`}}},
   {id:'spec',name:'Read a spectrum',sub:'dominant f, f_max, k_max',gen(){const T0=R([2,5,10,20]),N=R([40,60,80,200]);
     const ks=shuffle([...Array(30).keys()].map(i=>i+1)).slice(0,4).sort((x,y)=>x-y),P=shuffle([['0.01',0.01],['0.3',0.3],['0.000001',1e-6],['0.05',0.05]]);
     const top=P.reduce((m,p,i)=>p[1]>P[m][1]?i:m,0),ask=R(['dom','dom','fmax','kmax']),td='style="border:1px solid var(--line,#8884);padding:4px 10px;text-align:center"';
@@ -783,7 +786,22 @@ const M9={id:'m9',name:'Fourier',title:'Module 9 · Discrete Fourier transforms'
   lines(P,bug){const [g1,g2,g3,g4]=P.g,a0=bug==='n'?q(g1+g2+g3+g4+g1,5):P.a0,a2=bug==='kmax'?P.a2.mul(2):P.a2,Pw=bug==='pw'?P.a1.mul(P.a1).add(P.b1.mul(P.b1)).div(4):P.P1;
    return [{tex:bug==='n'?T`N=5\text{ points}`:T`N=4\text{ unique points}`,bad:bug==='n'},{tex:T`a_0=${a0.tex()}`},{tex:T`a_1=\tfrac{2}{4}\left(g^{(1)}-g^{(3)}\right)=${P.a1.tex()},\quad b_1=\tfrac{2}{4}\left(g^{(2)}-g^{(4)}\right)=${P.b1.tex()}`},
     {tex:T`a_2=\tfrac{${bug==='kmax'?2:1}}{4}\left(g^{(1)}-g^{(2)}+g^{(3)}-g^{(4)}\right)=${a2.tex()}`,bad:bug==='kmax'},{tex:T`P_1=\frac{a_1^2+b_1^2}{${bug==='pw'?4:8}}=${Pw.tex()}`,bad:bug==='pw'}]},
-  bugs:{n:'The reading at t = T repeats the first one, so there are N = 4 unique points, not 5.',kmax:'At k_max = N/2 the cosine coefficient uses 1/N, not 2/N.',pw:'The power is (a_k² + b_k²)/(2N): here divide by 8, not 4.'}}]};
+  bugs:{n:'The reading at t = T repeats the first one, so there are N = 4 unique points, not 5.',kmax:'At k_max = N/2 the cosine coefficient uses 1/N, not 2/N.',pw:'The power is (a_k² + b_k²)/(2N): here divide by 8, not 4.'}},
+ {id:'g9f',name:'Fourier transform of a square wave',
+  story:'A thermostat that only switches on and off, a digital clock signal, a valve that is open or shut: each is a square wave. Lectures 9.1 and 9.2 find its sines and cosines by integration, before any data is sampled.',
+  gen(){const A=ri(1,6);let B;do B=ri(-4,3);while(B>=A);const d=A-B;return {A,B,d,a0:q(A+B,2),b1:q(2*d),b3:q(2*d,3)}},
+  prompt:P=>`A periodic signal with period ${M('T')} is ${M(T`g(t)=${P.A}`)} for ${M(T`0\le t<\tfrac T2`)} and ${M(T`g(t)=${P.B}`)} for ${M(T`\tfrac T2\le t<T`)}. Find ${M('a_0')}, ${M('a_k')} and ${M('b_k')} of ${M(T`g(t)=a_0+\sum_{k\ge1}\left[a_k\cos(k\omega t)+b_k\sin(k\omega t)\right]`)}, with ${M(T`\omega=\frac{2\pi}{T}`)}.`,
+  steps:P=>[
+   {t:'Mean',sheet:T`a_0=\frac1T\int_0^T g(t)\,dt`,hint:'Each half of the period has length T/2, so a₀ is the average of the two levels.',fill:[{label:M('a_0='),ans:P.a0}]},
+   {t:'Cosine coefficients',sheet:T`a_k=\frac2T\int_0^T g(t)\cos(k\omega t)\,dt`,hint:'On each half, the integral of cos(kωt) is sin(kωt)/(kω) between its ends. With ωT = 2π, the ends give sin(0), sin(kπ) and sin(2kπ).',mc:[{html:`${M('a_k=0')} for every ${M(T`k\ge1`)}`,ok:true,why:'Right: sin(0), sin(kπ) and sin(2kπ) are all zero, so both halves contribute nothing.'},{html:`${M('a_k=0')} only for even ${M('k')}`,why:'sin(kπ) = 0 for every whole number k, odd or even.'},{html:`${M(T`a_k=\frac{${P.A+P.B}}{k\pi}`)}`,why:'The integral of a cosine over each half period ends on sin(kπ) = 0.'}]},
+   {t:'Sine coefficients',p:'Each answer is a number divided by π. Enter that number, so the boxes below are π·b₁ and π·b₃.',sheet:T`b_k=\frac2T\int_0^T g(t)\sin(k\omega t)\,dt=\frac{(g_{first}-g_{second})\left(1-\cos k\pi\right)}{k\pi}`,hint:'cos(kπ) = −1 for odd k and +1 for even k. So 1 − cos(kπ) is 2 for odd k and 0 for even k.',fill:[{label:M(T`\pi\,b_1=`),ans:P.b1},{label:M('b_2='),ans:q(0)},{label:M(T`\pi\,b_3=`),ans:P.b3}]},
+   {t:'What is in the signal?',sheet:T`g(t)=a_0+\sum_{k\ge1}b_k\sin(k\omega t)`,hint:'Look at which b_k are not zero.',mc:[{html:'The mean plus sines at odd wave numbers only, getting weaker like 1/k',ok:true,why:'Right. The jump in the signal needs many sines, so the spectrum decays slowly.'},{html:'The mean plus one sine at k = 1',why:'b₃, b₅, … are not zero. A jump cannot be built from one sine.'},{html:'Sines and cosines at every wave number',why:'Every a_k is zero, and b_k is zero for even k.'}]}],
+  final:P=>[{label:M('a_0='),ans:P.a0},{label:M(T`\pi\,b_1=`),ans:P.b1},{label:M('b_2='),ans:q(0)},{label:M(T`\pi\,b_3=`),ans:P.b3}],
+  lines(P,bug){const a0=bug==='a0'?q(P.A+P.B):P.a0,num=bug==='two'?P.d:2*P.d,Bs=P.B<0?'('+P.B+')':P.B;
+   return [{tex:bug==='a0'?T`a_0=${P.A}+${Bs}=${a0.tex()}`:T`a_0=\frac1T\left(${P.A}\cdot\frac T2+${Bs}\cdot\frac T2\right)=${a0.tex()}`,bad:bug==='a0'},{tex:T`a_k=0\text{ for every }k\ge1`},
+    {tex:T`b_k=\frac{${bug==='two'?1:2}}{T}\int_0^T g(t)\sin(k\omega t)\,dt=\frac{${P.d}\left(1-\cos k\pi\right)}{${bug==='two'?'2':''}k\pi}`,bad:bug==='two'},
+    {tex:T`b_1=\frac{${num}}{\pi},\quad b_2=${bug==='even'?T`\frac{${P.d}}{\pi}`:'0'},\quad b_3=\frac{${q(num,3).n}}{${q(num,3).d===1?'':q(num,3).d}\pi}`,bad:bug==='even'}]},
+  bugs:{a0:'a₀ is the average over one period: divide the integral by T. Two equal halves give the mean of the two levels.',two:'For k ≥ 1 the coefficients use 2/T, not 1/T. Only a₀ uses 1/T.',even:'cos(2π) = 1, so 1 − cos(kπ) = 0 for even k: b₂ is zero.'}}]};
 const MODS=[M1,M2,M3,M4,M5,M6,M7,M8,M9];
 
 /* ================= state ================= */
@@ -835,7 +853,7 @@ function renderGuide(){renderLevels();const m=MOD(),g=GUIDE(),card=$('guideCard'
       if(L<3&&lvl()<=L){st.set('tb:lvl:'+key,L+1);Kit.toast('Level '+(L+1)+' unlocked');renderLevels()}gc(m.id+'/guide/'+key+'/'+L);
       const row=document.createElement('div');row.className='row';const again=document.createElement('button');again.textContent='New problem, same level';again.onclick=renderGuide;row.appendChild(again);
       if(L<3){const up=document.createElement('button');up.className='go';up.textContent=`Go to Level ${L+1} ▸`;up.onclick=()=>{curL=L+1;renderGuide()};row.appendChild(up)}card.appendChild(row);return}
-    const s=S[i],box=document.createElement('div');box.className='step';box.innerHTML=`<span class="n">Step ${i+1} of ${S.length} · ${s.t}</span>`+(s.p?`<div class="prompt">${s.p}</div>`:'')+(L===1?`<div class="hint"><span class="lbl">On the equation sheet</span>${M(s.sheet)}</div>`:'');
+    const s=S[i],box=document.createElement('div');box.className='step';box.innerHTML=`<span class="n">Step ${i+1} of ${S.length} · ${s.t}</span>`+(s.p?`<div class="prompt">${s.p}</div>`:'')+(L===1?`<div class="hint"><span class="lbl">${s.lbl||'On the equation sheet'}</span>${M(s.sheet)}</div>`:'');
     list.appendChild(box);typeset(box);const si=i,ok=(first)=>{rec('g:'+g.id+':'+si,g.name+' · '+s.t,first,{t:'guide',g:gi},`${m.id}/miss/${slug(g.name)}/${slug(s.t)}`);box.classList.add('done');i++;next()};
     if(s.mc)choice(box,s.mc,ok);else blanks(box,s.fill,ok);
     const hb=document.createElement('div');if(L===1){hb.className='hint';hb.innerHTML='<span class="lbl">Hint</span>'+s.hint;box.appendChild(hb);typeset(hb)}
